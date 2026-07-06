@@ -21,22 +21,22 @@ from pendulum import bifurcation_diagram
 def main():
     use_dark_style()
 
-    amplitudes = np.linspace(0.9, 1.5, 400)
-    a, theta = bifurcation_diagram(
+    amplitudes = np.linspace(0.9, 1.5, 500)
+    a, omega = bifurcation_diagram(
         amplitudes,
         b=0.5,
         omega_d=2.0 / 3.0,
         g=1.0,
         L=1.0,
         steps_per_period=200,
-        n_transient=150,
-        n_sample=60,
+        n_transient=250,
+        n_sample=70,
     )
 
     fig, ax = plt.subplots(figsize=(8.5, 6))
-    ax.plot(a, theta, ".", ms=0.6, color="#7dd3fc", alpha=0.5)
+    ax.plot(a, omega, ".", ms=0.6, color="#7dd3fc", alpha=0.5)
     ax.set_xlabel("drive amplitude $A$")
-    ax.set_ylabel(r"$\theta$ sampled once per drive period (rad)")
+    ax.set_ylabel(r"$\omega$ sampled once per drive period (rad/s)")
     ax.set_title("Driven damped pendulum: period-doubling into chaos")
     ax.set_xlim(amplitudes[0], amplitudes[-1])
     fig.tight_layout()

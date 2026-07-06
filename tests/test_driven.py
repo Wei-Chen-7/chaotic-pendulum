@@ -10,7 +10,8 @@ def test_weak_drive_settles_to_period_one():
     """A weakly driven, damped pendulum settles onto a single periodic orbit.
 
     After the transient, sampling once per drive period should return the same
-    angle every time (a period-1 attractor), so the spread of samples is tiny.
+    angular velocity every time (a period-1 attractor), so the spread of
+    samples is tiny.
     """
     pend = DrivenPendulum(b=0.5, A=0.5, omega_d=2.0 / 3.0, g=1.0, L=1.0)
     samples = stroboscopic_samples(

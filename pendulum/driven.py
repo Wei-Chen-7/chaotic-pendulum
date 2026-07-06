@@ -52,11 +52,6 @@ class DrivenPendulum:
         return np.array([omega, domega, np.full_like(np.asarray(phi, float), self.omega_d)])
 
 
-def _wrap(theta):
-    """Wrap an angle to ``(-pi, pi]``."""
-    return (theta + np.pi) % (2.0 * np.pi) - np.pi
-
-
 def stroboscopic_samples(
     pendulum,
     state0=(0.2, 0.0),
@@ -64,10 +59,14 @@ def stroboscopic_samples(
     n_transient=200,
     n_sample=200,
 ):
-    """Sample ``theta`` once per drive period after discarding a transient.
+    """Sample the angular velocity once per drive period, after a transient.
 
-    Returns the wrapped angles ``theta`` at successive drive periods, which is
-    a single column of a bifurcation diagram.
+    Returns ``omega`` (``d(theta)/dt``) sampled in phase with the drive at
+    successive periods -- one column of a bifurcation diagram.  We record the
+    angular velocity rather than the angle because it does not wrap around at
+    ``+/- pi``, so running (over-the-top) solutions still plot cleanly.  On a
+    period-1 attractor every sample is identical; period doubling makes them
+    alternate between two values, and so on.
     """
     period = 2.0 * np.pi / pendulum.omega_d
     dt = period / steps_per_period
@@ -82,7 +81,7 @@ def stroboscopic_samples(
     for i in range(n_sample):
         for _ in range(steps_per_period):
             state = rk4_step(f, state, dt)
-        samples[i] = _wrap(state[0])
+        samples[i] = state[1]  # angular velocity omega
     return samples
 
 
@@ -100,12 +99,12 @@ def bifurcation_diagram(
 
     Returns
     -------
-    a_out, theta_out:
-        Flat arrays pairing each sampled angle with its drive amplitude,
-        ready to scatter-plot (``theta_out`` versus ``a_out``).
+    a_out, omega_out:
+        Flat arrays pairing each sampled angular velocity with its drive
+        amplitude, ready to scatter-plot (``omega_out`` versus ``a_out``).
     """
     a_out = []
-    theta_out = []
+    omega_out = []
     for A in amplitudes:
         pend = DrivenPendulum(b=b, A=A, omega_d=omega_d, g=g, L=L)
         samples = stroboscopic_samples(
@@ -115,5 +114,5 @@ def bifurcation_diagram(
             n_sample=n_sample,
         )
         a_out.append(np.full(n_sample, A))
-        theta_out.append(samples)
-    return np.concatenate(a_out), np.concatenate(theta_out)
+        omega_out.append(samples)
+    return np.concatenate(a_out), np.concatenate(omega_out)
