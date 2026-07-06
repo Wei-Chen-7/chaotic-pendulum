@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chaotic-pendulum"
+version = "0.1.0"
+description = "A small, well-tested double-pendulum simulator that demonstrates deterministic chaos."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Wei Chen" }]
+keywords = ["physics", "chaos", "double-pendulum", "dynamics", "simulation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.22",
+    "matplotlib>=3.5",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/Wei-Chen-7/chaotic-pendulum"
+
+[tool.setuptools]
+packages = ["pendulum"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
