@@ -7,7 +7,7 @@ name = "chaotic-pendulum"
 version = "0.1.0"
 description = "A small, well-tested double-pendulum simulator that demonstrates deterministic chaos."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Wei Chen" }]
 keywords = ["physics", "chaos", "double-pendulum", "dynamics", "simulation"]
