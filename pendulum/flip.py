@@ -54,13 +54,29 @@ def time_to_flip(pendulum, theta1, theta2, dt=0.01, t_max=100.0, flip_angle=np.p
     f = pendulum.derivative
     n_steps = int(round(t_max / dt))
 
+    if shape == ():
+        # A single pendulum: step the plain (4,) state until it flips.
+        for step in range(1, n_steps + 1):
+            state = rk4_step(f, state, dt)
+            if abs(state[0]) > flip_angle or abs(state[1]) > flip_angle:
+                flip_time[()] = step * dt
+                break
+        return flip_time
+
+    # Pendulums evolve independently, so drop each one from the batch once it
+    # has flipped; ``active`` maps the remaining columns back to the grid.
+    state = state.reshape(4, -1)
+    flat_time = flip_time.reshape(-1)  # a view: writes land in flip_time
+    active = np.arange(flat_time.size)
     for step in range(1, n_steps + 1):
+        if active.size == 0:
+            break
         state = rk4_step(f, state, dt)
         flipped = (np.abs(state[0]) > flip_angle) | (np.abs(state[1]) > flip_angle)
-        newly = flipped & np.isnan(flip_time)
-        flip_time[newly] = step * dt
-        if not np.isnan(flip_time).any():
-            break
+        if flipped.any():
+            flat_time[active[flipped]] = step * dt
+            active = active[~flipped]
+            state = np.compress(~flipped, state, axis=1)
 
     return flip_time
 

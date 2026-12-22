@@ -1,7 +1,7 @@
 """Period-doubling route to chaos in a driven damped pendulum.
 
-Sweeping the drive amplitude and sampling the angle once per drive period (a
-stroboscopic map) shows a single value (period-1 motion) splitting into two,
+Sweeping the drive amplitude and sampling the angular velocity once per drive
+period (a stroboscopic map) shows a single value (period-1 motion) splitting into two,
 then four, then a chaotic band -- the classic period-doubling cascade.
 
 Run with ``python examples/bifurcation.py``.

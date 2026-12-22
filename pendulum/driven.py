@@ -9,8 +9,8 @@ The equation of motion is
 To keep the system autonomous (so the same RK4 integrator applies) we carry the
 drive phase ``phi`` as a state variable with ``d(phi)/dt = omega_D``.  The state
 is ``[theta, omega, phi]``.  Sweeping the drive amplitude ``A`` and sampling
-``theta`` once per drive period (a stroboscopic map) reveals the classic
-period-doubling cascade into chaos.
+the angular velocity once per drive period (a stroboscopic map) reveals the
+classic period-doubling cascade into chaos.
 """
 
 from __future__ import annotations
@@ -68,16 +68,23 @@ def stroboscopic_samples(
     period-1 attractor every sample is identical; period doubling makes them
     alternate between two values, and so on.
     """
+    state = np.array([state0[0], state0[1], 0.0], dtype=float)
+    return _strobe(pendulum, state, steps_per_period, n_transient, n_sample)
+
+
+def _strobe(pendulum, state, steps_per_period, n_transient, n_sample):
+    """Stroboscopic ``omega`` samples for one state ``(3,)`` or a batch ``(3, n)``.
+
+    Returns an array of shape ``(n_sample,) + state.shape[1:]``.
+    """
     period = 2.0 * np.pi / pendulum.omega_d
     dt = period / steps_per_period
     f = pendulum.derivative
 
-    state = np.array([state0[0], state0[1], 0.0], dtype=float)
-    for _ in range(n_transient):
-        for _ in range(steps_per_period):
-            state = rk4_step(f, state, dt)
+    for _ in range(n_transient * steps_per_period):
+        state = rk4_step(f, state, dt)
 
-    samples = np.empty(n_sample)
+    samples = np.empty((n_sample,) + state.shape[1:])
     for i in range(n_sample):
         for _ in range(steps_per_period):
             state = rk4_step(f, state, dt)
@@ -103,16 +110,12 @@ def bifurcation_diagram(
         Flat arrays pairing each sampled angular velocity with its drive
         amplitude, ready to scatter-plot (``omega_out`` versus ``a_out``).
     """
-    a_out = []
-    omega_out = []
-    for A in amplitudes:
-        pend = DrivenPendulum(b=b, A=A, omega_d=omega_d, g=g, L=L)
-        samples = stroboscopic_samples(
-            pend,
-            steps_per_period=steps_per_period,
-            n_transient=n_transient,
-            n_sample=n_sample,
-        )
-        a_out.append(np.full(n_sample, A))
-        omega_out.append(samples)
-    return np.concatenate(a_out), np.concatenate(omega_out)
+    amplitudes = np.array(list(amplitudes))
+
+    # Every amplitude shares the same time step, so the whole sweep advances as
+    # one batch: ``A`` broadcasts against the trailing axis of the state.
+    pend = DrivenPendulum(b=b, A=amplitudes, omega_d=omega_d, g=g, L=L)
+    state = np.zeros((3, amplitudes.size))
+    state[0] = 0.2  # same start as the stroboscopic_samples default
+    samples = _strobe(pend, state, steps_per_period, n_transient, n_sample)
+    return np.repeat(amplitudes, n_sample), samples.T.ravel()

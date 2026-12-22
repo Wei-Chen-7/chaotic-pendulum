@@ -9,7 +9,7 @@ conditions — is asserted in the test suite, not just asserted in prose.
 The double pendulum is the cleanest textbook example of *deterministic chaos*:
 the equations are exact and have no randomness in them, yet two pendulums
 started a millionth of a radian apart end up doing completely different things
-within a few seconds.
+within about twenty seconds.
 
 ![Time-to-flip map](figures/flip_map.png)
 
@@ -48,9 +48,9 @@ million pendulums integrates through the exact same code path as one.
 
 A fixed-step classical RK4 scheme ([`pendulum/integrators.py`](pendulum/integrators.py)).
 RK4 is not symplectic, so it does not conserve energy exactly, but at a small
-step its energy drift is tiny and — importantly — *bounded* over the runs here
-rather than growing secularly. On a chaotic trajectory the relative energy drift
-stays below `10⁻⁶` over ten seconds at `dt = 2 ms`.
+step its energy drift is tiny and grows only slowly over the runs here. On a
+chaotic trajectory the relative energy drift stays below `10⁻⁶` over ten seconds
+at `dt = 2 ms`.
 
 ## What the tests actually check
 
@@ -121,7 +121,7 @@ pendulum/        the package
   analysis.py      period measurement and Poincaré sections
   driven.py        driven damped pendulum + bifurcation diagram
 tests/           physics tests (pytest)
-examples/        scripts that write the figures below
+examples/        scripts that write the figures above
 figures/         generated figures
 ```
 

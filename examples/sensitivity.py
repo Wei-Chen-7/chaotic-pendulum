@@ -1,7 +1,7 @@
 """Sensitive dependence on initial conditions -> figures/sensitivity.png.
 
-An ensemble of pendulums is released from angles that differ by only a
-microradian.  They move as one for a while, then fan apart; the spread grows
+An ensemble of pendulums is released from angles that differ by at most
+a milliradian.  They move as one for a while, then fan apart; the spread grows
 exponentially, at the rate set by the largest Lyapunov exponent.
 
 Run with ``python examples/sensitivity.py``.
@@ -40,7 +40,7 @@ def main():
 
     lam = largest_lyapunov(p, base, dt=0.005, t_total=40.0)
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 7), height_ratios=[3, 2])
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 7), gridspec_kw={"height_ratios": [3, 2]})
 
     colors = plt.cm.turbo(np.linspace(0.05, 0.95, n))
     for k in range(n):

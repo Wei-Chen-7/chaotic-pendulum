@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from pendulum import DoublePendulum, flip_map, time_to_flip
+from pendulum import DoublePendulum, flip_map, integrate, time_to_flip
 
 
 def test_low_energy_never_flips():
@@ -49,8 +49,21 @@ def test_flip_map_symmetry():
         t_max=15.0,
     )
     flipped = times[::-1, ::-1]
-    both_nan = np.isnan(times) & np.isnan(flipped)
     both_num = np.isfinite(times) & np.isfinite(flipped)
     # Where both are finite they should match closely; nan pattern should mirror.
     assert np.allclose(times[both_num], flipped[both_num], atol=0.05)
     assert np.array_equal(np.isnan(times), np.isnan(flipped))
+
+
+def test_grid_matches_fixed_batch_history():
+    """Dropping flipped pendulums from the batch leaves the others untouched."""
+    p = DoublePendulum()
+    dt, n_steps = 0.02, 500
+    axis1, axis2, times = flip_map(p, resolution=9, dt=dt, t_max=dt * n_steps)
+    th1, th2 = np.meshgrid(axis1, axis2)
+    state0 = np.stack([th1, th2, np.zeros_like(th1), np.zeros_like(th1)])
+    _, traj = integrate(p.derivative, state0, dt=dt, n_steps=n_steps)
+
+    over = (np.abs(traj[1:, :2]) > np.pi).any(axis=1)
+    expected = np.where(over.any(axis=0), (over.argmax(axis=0) + 1) * dt, np.nan)
+    assert np.array_equal(times, expected, equal_nan=True)
